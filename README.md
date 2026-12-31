@@ -1,33 +1,57 @@
-International Space Station Tracker
-=====
+# International Space Station Tracker
 
-The tracking api utilizes [Open Notify](http://api.open-notify.org/), an [open source](https://github.com/open-notify/Open-Notify-API) project that drive two of the apis in this project.
+[![CI](https://github.com/Aurous/ISSTracker/actions/workflows/ci.yml/badge.svg)](https://github.com/Aurous/ISSTracker/actions/workflows/ci.yml)
 
->[ISS-Location-Now](http://open-notify.org/Open-Notify-API/ISS-Location-Now/) returns the current location of the International Space Station in latitude and longitude.
+A small React app that shows where the ISS is right now and who is currently in space.
 
+![The tracker page: a world map with the ISS marked, and its latitude, longitude, altitude and speed](docs/tracker.jpg)
 
->[People-In-Space](http://open-notify.org/Open-Notify-API/People-In-Space/) returns everyone who is currently in space with their name and what craft they are on.
+- **Tracker**: plots the live position on a world map and refreshes every five seconds.
+- **People in Space**: lists everyone in orbit, their spacecraft and launch date, with photos to step through.
 
+![The People in Space page: cards with portraits, roles and launch dates](docs/people.jpg)
 
->The photos of the astronauts is being provided by NASA's Api [NASA Image and Video Library](https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf)
+## Getting started
 
->Using the astronauts name then filtering the search for portrait in the description of the data returns the images that show the astronauts.
-______
-React JS Frameworks Used:
------
+Requires Node.js 26, or a recent 22 (22.22.2+) or 24 (24.15+) release. No API keys are needed.
 
-[React](https://www.npmjs.com/package/react) - Main javascript framework
+```bash
+npm install
+npm run dev
+```
 
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm test` | Run the tests once |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run preview` | Serve the production build locally |
 
-[@material-ui/core](https://www.npmjs.com/package/@material-ui/core) - Main style and content manager
+## How it works
 
+Built with React, TypeScript, Vite, Material UI and React Router, and tested with Vitest and Testing Library.
 
-[@material-ui/icons](https://www.npmjs.com/package/@material-ui/icons) - Icons used on people in space page
+- [`src/hooks/useFetch.ts`](src/hooks/useFetch.ts) handles loading, errors, retries and polling. It never overlaps requests, pauses while the tab is hidden to respect API rate limits, and keeps the last good data when a refresh fails.
+- [`src/api`](src/api) holds the API clients. The map is an equirectangular projection, so a latitude and longitude convert directly to a percentage of the image's height and width.
 
+## Deployment
 
-[material-ui-image](https://www.npmjs.com/package/material-ui-image) - Used to make world map resize in 16:9 ratio
+The app is a static site. [`deploy.yml`](.github/workflows/deploy.yml) publishes it to GitHub Pages and only runs when started by hand:
 
+1. In the repository settings, open **Pages** and set the source to **GitHub Actions**.
+2. In the **Actions** tab, run **Deploy to GitHub Pages**.
 
-[react-router-dom](https://www.npmjs.com/package/react-router-dom) - Enables app to have muiltiple pages easily
+`npm run build:pages` builds for the `/ISSTracker/` path and copies `index.html` to `404.html`, so that links straight to a page work on GitHub Pages.
 
+## Credits
 
+- [Where the ISS at?](https://wheretheiss.at/w/developer): ISS position, altitude and speed
+- [International Space Station APIs](https://github.com/corquaid/international-space-station-APIs) by corquaid: people in space
+- [Wikimedia Commons](https://commons.wikimedia.org/): crew portraits
+- [NASA Image and Video Library](https://images.nasa.gov/): additional crew photos
+
+The original 2020 version used [Open Notify](http://open-notify.org/), which has no HTTPS endpoint, so browsers block it on an HTTPS site.
+
+## License
+
+[Apache License 2.0](LICENSE)
